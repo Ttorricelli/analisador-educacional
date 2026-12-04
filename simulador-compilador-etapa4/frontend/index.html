@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador Educacional de Compiladores</title>
+  <link rel="stylesheet" href="style.css?v=20261204">
+</head>
+<body>
+  <header class="topo">
+    <h1 id="titulo-sistema">Simulador Educacional de Compiladores</h1>
+    <p class="linguagem"><label for="seletor-linguagem">Linguagem de programação:</label>
+    <select id="seletor-linguagem"><option value="python">Python</option><option value="javascript">JavaScript</option><option value="java">Java</option><option value="c">C</option><option value="cpp">C++</option></select>
+    <span id="linguagem">Python — subconjunto didático</span></p>
+  <p class="linguagem"><label for="seletor-idioma">Idioma do site:</label>
+    <select id="seletor-idioma"><option value="pt">Português</option><option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="ar">العربية</option><option value="bn">বাংলা</option></select></p>
+  </header>
+
+  <main class="area">
+    <div class="coluna-esquerda">
+      <div class="exemplos-bloco">
+        <p id="rotulo-exemplos" class="visualmente-oculto">Carregar um exemplo</p>
+        <div id="exemplos" role="group" aria-labelledby="rotulo-exemplos"></div>
+        <p id="descricao-exemplo" class="descricao" aria-live="polite"></p>
+      </div>
+
+      <section class="cartao cartao-codigo" aria-labelledby="rotulo-codigo">
+        <h2 id="rotulo-codigo" class="visualmente-oculto">Código-fonte</h2>
+        <label for="codigo" class="visualmente-oculto">Código-fonte a analisar</label>
+        <textarea id="codigo" spellcheck="false" autocomplete="off" autocapitalize="off" rows="14"
+          placeholder="Escreva ou cole um programa aqui, ou carregue um exemplo acima.">x = 10
+print(x)
+</textarea>
+        <p id="contador" class="contador">0 / 20.000 caracteres</p>
+        <div class="acoes">
+          <button id="btn-analisar" type="button" class="primario">Analisar código</button>
+          <button id="btn-limpar" type="button" class="secundario">Limpar</button>
+        </div>
+      </section>
+
+      <section class="cartao cartao-sugestao" aria-labelledby="rotulo-sugestao">
+        <h2 id="rotulo-sugestao">Sugestão para solucionar</h2>
+        <div id="sugestao" data-estado="inicial" aria-live="polite">
+          <p>Depois da análise, as dicas para corrigir o código aparecem aqui.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="coluna-direita">
+      <div class="abas" role="tablist" aria-label="Visualização do resultado">
+        <button id="aba-explicacao" type="button" role="tab" class="aba" aria-selected="true" aria-controls="painel-explicacao">Explicação</button>
+        <button id="aba-arvore" type="button" role="tab" class="aba" aria-selected="false" aria-controls="painel-arvore">Árvore</button>
+      </div>
+
+      <section class="cartao cartao-resultado">
+        <div id="painel-explicacao" role="tabpanel" aria-labelledby="aba-explicacao">
+          <h2 id="rotulo-resultado" class="visualmente-oculto">Resultado</h2>
+          <div id="resultado" data-estado="inicial" role="status" aria-live="polite">
+            <p>Escolha um exemplo ou escreva um programa e selecione <strong>Analisar código</strong>. As respostas e os erros aparecem aqui.</p>
+          </div>
+        </div>
+        <div id="painel-arvore" role="tabpanel" aria-labelledby="aba-arvore" hidden>
+          <p class="intro-arvore">A <strong>análise sintática</strong> verifica se os tokens seguem a gramática. A <strong>AST</strong> é a árvore simplificada dessa estrutura: operadores de maior precedência ficam mais abaixo. Cada nó mostra o tipo e o valor; passe o mouse sobre ele para ver a posição <code>linha:coluna</code>, a mesma da tabela de tokens. A leitura vai da esquerda (valores) para a direita (programa completo).</p>
+          <div id="arvore" data-estado="inicial">
+            <p>A árvore sintática (AST) aparece aqui quando o código é reconhecido pela gramática.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="cartao cartao-ia" aria-labelledby="rotulo-ia">
+        <h2 id="rotulo-ia">Assistente de IA</h2>
+        <p class="aviso-ia">Complemento didático (Llama 3.2 via Ollama). A análise é feita pelo scanner e pelo parser; a IA só explica e pode errar.</p>
+        <div id="ia-resposta" data-estado="inicial" role="status" aria-live="polite">
+          <p>Depois de analisar um código, use <strong>Explicar com IA</strong> em um token, em um nó da árvore ou em um erro. Ou pergunte abaixo.</p>
+        </div>
+        <label for="ia-pergunta" class="visualmente-oculto">Pergunta para o professor virtual</label>
+        <textarea id="ia-pergunta" rows="2" maxlength="500" spellcheck="true"
+          placeholder="Pergunte ao professor virtual (ex.: o que é um identificador?)"></textarea>
+        <div id="ia-sugestoes" class="ia-sugestoes" role="group" aria-label="Perguntas sugeridas"></div>
+        <div class="acoes">
+          <button id="btn-ia-perguntar" type="button" class="primario">Perguntar à IA</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/exemplos.js?v=20261127"></script>
+  <script src="js/logica.js?v=20261127"></script>
+  <script src="js/app.js?v=20261204"></script>
+</body>
+</html>
