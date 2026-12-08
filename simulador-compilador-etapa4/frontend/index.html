@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador Educacional de Compiladores</title>
+  <link rel="stylesheet" href="style.css?v=20261207">
+</head>
+<body>
+  <a class="pular" href="#conteudo" data-i18n="pularConteudo">Pular para o conteúdo principal</a>
+  <div id="anuncio" class="visualmente-oculto" role="status" aria-live="polite" aria-atomic="true"></div>
+  <header class="topo">
+    <div class="barra-idioma">
+      <label for="seletor-idioma" data-i18n="idiomaRotulo">Idioma</label>
+      <select id="seletor-idioma" aria-describedby="titulo-sistema">
+        <option value="pt" lang="pt">Português</option>
+        <option value="en" lang="en">English</option>
+        <option value="zh" lang="zh">中文</option>
+        <option value="hi" lang="hi">हिन्दी</option>
+        <option value="es" lang="es">Español</option>
+        <option value="ar" lang="ar">العربية</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="bn" lang="bn">বাংলা</option>
+      </select>
+    </div>
+    <h1 id="titulo-sistema" data-i18n="titulo">Simulador Educacional de Compiladores</h1>
+    <p class="linguagem">
+      <label for="seletor-linguagem" data-i18n="linguagemAnalisada">Linguagem analisada:</label>
+      <select id="seletor-linguagem">
+        <option value="python">Python</option>
+        <option value="c">C</option>
+        <option value="java">Java</option>
+        <option value="cpp">C++</option>
+        <option value="csharp">C#</option>
+      </select>
+      <span id="linguagem" data-i18n="subconjunto">(subconjunto)</span>
+    </p>
+    <div class="barra-acessibilidade" role="group" aria-label="Acessibilidade" data-i18n-attr="aria-label:acessRotulo">
+      <button id="btn-ouvir" type="button" data-i18n="ouvir">Ouvir resultado</button>
+      <button id="btn-parar" type="button" data-i18n="parar" disabled>Parar leitura</button>
+      <label><input id="chk-leitura-auto" type="checkbox"> <span data-i18n="leituraAuto">Ler resultados automaticamente</span></label>
+      <button id="btn-contraste" type="button" aria-pressed="false" data-i18n="altoContraste">Alto contraste</button>
+      <button id="btn-fonte-menos" type="button" aria-label="Diminuir texto" data-i18n-attr="aria-label:fonteMenos">A−</button>
+      <button id="btn-fonte-mais" type="button" aria-label="Aumentar texto" data-i18n-attr="aria-label:fonteMais">A+</button>
+    </div>
+  </header>
+
+  <main id="conteudo" class="area" tabindex="-1">
+    <div class="coluna-esquerda">
+      <div class="exemplos-bloco">
+        <p id="rotulo-exemplos" class="visualmente-oculto" data-i18n="exemplosRotulo">Carregar um exemplo</p>
+        <div id="exemplos" role="group" aria-labelledby="rotulo-exemplos"></div>
+        <p id="descricao-exemplo" class="descricao" aria-live="polite"></p>
+      </div>
+
+      <section class="cartao cartao-codigo" aria-labelledby="rotulo-codigo">
+        <h2 id="rotulo-codigo" class="visualmente-oculto" data-i18n="codigoRotulo">Código-fonte a analisar</h2>
+        <label for="codigo" class="visualmente-oculto" data-i18n="codigoRotulo">Código-fonte a analisar</label>
+        <textarea id="codigo" dir="ltr" spellcheck="false" autocomplete="off" autocapitalize="off" rows="14"
+          data-i18n-attr="placeholder:codigoPlaceholder"
+          placeholder="Escreva ou cole um programa aqui, ou carregue um exemplo acima.">x = 10
+print(x)
+</textarea>
+        <p id="contador" class="contador">0 / 20.000 caracteres</p>
+        <div class="acoes">
+          <button id="btn-analisar" type="button" class="primario" data-i18n="analisar">Analisar código</button>
+          <button id="btn-limpar" type="button" class="secundario" data-i18n="limpar">Limpar</button>
+        </div>
+      </section>
+
+      <section class="cartao cartao-sugestao" aria-labelledby="rotulo-sugestao">
+        <h2 id="rotulo-sugestao" data-i18n="sugestaoTitulo">Sugestão para solucionar</h2>
+        <div id="sugestao" data-estado="inicial" aria-live="polite">
+          <p>Depois da análise, as dicas para corrigir o código aparecem aqui.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="coluna-direita">
+      <div class="abas" role="tablist" aria-label="Visualização do resultado" data-i18n-attr="aria-label:abasRotulo">
+        <button id="aba-explicacao" type="button" role="tab" class="aba" aria-selected="true" aria-controls="painel-explicacao" data-i18n="abaExplicacao">Explicação</button>
+        <button id="aba-arvore" type="button" role="tab" class="aba" aria-selected="false" aria-controls="painel-arvore" data-i18n="abaArvore">Árvore</button>
+      </div>
+
+      <section class="cartao cartao-resultado">
+        <div id="painel-explicacao" role="tabpanel" aria-labelledby="aba-explicacao">
+          <h2 id="rotulo-resultado" class="visualmente-oculto" data-i18n="abasRotulo">Visualização do resultado</h2>
+          <div id="resultado" data-estado="inicial" role="region" aria-label="Resultado da análise" data-i18n-attr="aria-label:resultadoRotulo">
+            <p>Escolha um exemplo ou escreva um programa e selecione <strong>Analisar código</strong>. As respostas e os erros aparecem aqui.</p>
+          </div>
+        </div>
+        <div id="painel-arvore" role="tabpanel" aria-labelledby="aba-arvore" hidden>
+          <p class="intro-arvore" data-i18n="introArvore">A análise sintática verifica se os tokens seguem a gramática. A AST é a árvore simplificada dessa estrutura: operadores de maior precedência ficam mais abaixo. Cada nó mostra o tipo e o valor; passe o mouse sobre ele para ver a posição linha:coluna, a mesma da tabela de tokens. A leitura vai da esquerda (valores) para a direita (programa completo).</p>
+          <div id="arvore" data-estado="inicial">
+            <p>A árvore sintática (AST) aparece aqui quando o código é reconhecido pela gramática.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="cartao cartao-ia" aria-labelledby="rotulo-ia">
+        <h2 id="rotulo-ia" data-i18n="iaTitulo">Assistente de IA</h2>
+        <p class="aviso-ia" data-i18n="iaAviso">Complemento didático (Llama 3.2 via Ollama). A análise é feita pelo scanner e pelo parser; a IA só explica e pode errar.</p>
+        <div id="ia-resposta" data-estado="inicial" role="status" aria-live="polite">
+          <p>Depois de analisar um código, use <strong>Explicar com IA</strong> em um token, em um nó da árvore ou em um erro. Ou pergunte abaixo.</p>
+        </div>
+        <label for="ia-pergunta" class="visualmente-oculto" data-i18n="iaPerguntaRotulo">Pergunta para o professor virtual</label>
+        <textarea id="ia-pergunta" rows="2" maxlength="500" spellcheck="true"
+          data-i18n-attr="placeholder:iaPlaceholder"
+          placeholder="Pergunte ao professor virtual (ex.: o que é um identificador?)"></textarea>
+        <div id="ia-sugestoes" class="ia-sugestoes" role="group" aria-label="Perguntas sugeridas" data-i18n-attr="aria-label:iaSugestoesRotulo"></div>
+        <div class="acoes">
+          <button id="btn-ia-perguntar" type="button" class="primario" data-i18n="iaPerguntar">Perguntar à IA</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/i18n.js?v=20261207"></script>
+  <script src="js/exemplos.js?v=20261207"></script>
+  <script src="js/logica.js?v=20261207"></script>
+  <script src="js/app.js?v=20261207"></script>
+</body>
+</html>
