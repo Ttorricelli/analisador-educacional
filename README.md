@@ -1,12 +1,18 @@
-# Simulador Educacional de Compiladores — Multilinguagem (subconjuntos)
+# Simulador Educacional de Compiladores
 
 ## Objetivo
 
-Aplicação educacional que recebe trechos introdutórios de Python, JavaScript, Java, C e C++ e apresenta sua **análise léxica**, **análise sintática**, **análise semântica** e **Árvore Sintática Abstrata (AST)**. O simulador não executa o código-fonte nem avalia os resultados das expressões.
+Aplicação educacional que recebe um trecho de código de um subconjunto de **Python, C, Java, C++ ou C#** (as cinco linguagens mais populares no índice TIOBE) e apresenta sua **análise léxica**, **análise sintática** e **Árvore Sintática Abstrata (AST)**. O simulador não executa o código-fonte nem avalia os resultados das expressões.
+
+A interface está disponível em **oito idiomas**: português, inglês, chinês, hindi, espanhol, árabe, francês e bengali. Detalhes em [`docs/linguagens-e-idiomas.md`](docs/linguagens-e-idiomas.md).
+
+Há suporte a **pessoas com deficiência visual**: leitura do resultado em voz alta, avisos para leitores de tela, alto contraste e ajuste do tamanho do texto. Veja [`docs/acessibilidade.md`](docs/acessibilidade.md).
 
 O projeto foi desenvolvido em etapas. A Etapa 4 acrescenta o parser e a construção da AST, preservando a análise léxica, a API e a interface das etapas anteriores.
 
 ## Escopo da linguagem reconhecida
+
+O texto desta seção descreve o subconjunto de **Python**. As demais linguagens seguem o mesmo subconjunto, adaptado à sintaxe delas (declaração com tipo, `;` no fim da instrução e a saída padrão de cada uma): veja a tabela em [`docs/linguagens-e-idiomas.md`](docs/linguagens-e-idiomas.md).
 
 O scanner identifica categorias léxicas comuns de Python, incluindo:
 
@@ -81,7 +87,7 @@ docker compose down
 3. Clique em **Analisar código**.
 4. Consulte a tabela de tokens e os eventuais erros léxicos.
 5. Se não houver erros léxicos, consulte o resultado da análise sintática.
-6. Quando a estrutura estiver correta, a aba **Árvore** apresenta a AST em formato hierárquico, com a posição de cada nó. O painel **Explicação** também apresenta a análise semântica, a tabela de símbolos e eventuais diagnósticos.
+6. Quando a estrutura estiver correta, a aba **Árvore** apresenta a AST em formato hierárquico, com a posição de cada nó.
 7. O quadro **Sugestão para solucionar** traz dicas de correção quando há erros.
 8. (Opcional) Use **Explicar** em um token, **Explicar nó com IA** após clicar em um nó da árvore, **Entender erro com IA** em um erro, ou pergunte ao professor virtual no cartão **Assistente de IA**. Veja a seção abaixo.
 
@@ -103,7 +109,7 @@ O editor aceita até 20.000 caracteres; o contador abaixo dele mostra o uso.
 
 ## Limitações conhecidas e próxima etapa
 
-Uma instrução por linha; sem blocos, condicionais, laços, funções, listas ou operadores relacionais. A Etapa 5 implementa análise semântica limitada ao modelo estático didático descrito em [`docs/semantica.md`](docs/semantica.md).
+Uma instrução por linha; sem blocos, condicionais, laços, funções, listas ou operadores relacionais. A análise semântica (declaração de variáveis, tipos) será a Etapa 5 e ainda não existe.
 
 ## API
 
@@ -113,11 +119,14 @@ Recebe um JSON com o campo `codigo`:
 
 ```json
 {
-  "codigo": "x = 10 + 5 * 2"
+  "codigo": "x = 10 + 5 * 2",
+  "linguagem": "python"
 }
 ```
 
-A resposta preserva os dados da análise léxica (`sucesso`, `tokens` e `erros`) e o campo `analise_sintatica`, e acrescenta `analise_semantica` (com `executada`, `sucesso`, `tabela_simbolos`, `erros` e `motivo`), com o resultado sintático (`sucesso`, `erros` e `ast`). Cada erro sintático inclui `linha`, `coluna`, `esperado` e `encontrado`. A AST contém posições de início/fim dos nós; quando há erro sintático, `ast` é `null`. A análise sintática só é executada quando não há erros léxicos.
+`linguagem` é opcional (`python` por padrão) e aceita `python`, `c`, `java`, `cpp` ou `csharp`; a resposta devolve o mesmo campo. Cada erro léxico ou sintático traz também `codigo` e `params`, usados pela interface para exibir a mensagem no idioma escolhido.
+
+A resposta contém os dados da análise léxica (`sucesso`, `tokens` e `erros`) e o campo `analise_sintatica`, com o resultado sintático (`sucesso`, `erros` e `ast`). Cada erro sintático inclui `linha`, `coluna`, `esperado` e `encontrado`. A AST contém posições de início/fim dos nós; quando há erro sintático, `ast` é `null`. A análise sintática só é executada quando não há erros léxicos.
 
 Exemplo de resposta para `x = 10 +` (erro sintático):
 
@@ -196,6 +205,8 @@ As respostas são exibidas como texto puro, com aviso de que foram geradas por I
 |---|---|
 | `tipo` | `token`, `no`, `erro` ou `pergunta` |
 | `codigo` | código analisado (mesmas validações e limite de `/api/analisar`); opcional em `pergunta` |
+| `linguagem` | linguagem do código (padrão `python`) |
+| `idioma` | idioma da resposta da IA: `pt` (padrão), `en`, `zh`, `hi`, `es`, `ar`, `fr` ou `bn` |
 | `indice` | índice do token ou do erro (`token`, `erro`) |
 | `origem` | `lexico` ou `sintatico` (`erro`) |
 | `caminho` / `alvo_atribuicao` | nó da AST como índices de filhos a partir da raiz (`no`) |
@@ -240,6 +251,8 @@ simulador-compilador-etapa4/
 ├── backend/
 │   ├── main.py
 │   ├── validacao.py
+│   ├── linguagens.py
+│   ├── idiomas.py
 │   ├── scanner.py
 │   ├── parser.py
 │   ├── ast_nodes.py
@@ -255,6 +268,8 @@ simulador-compilador-etapa4/
 │   ├── etapa4.md
 │   ├── fluxograma.md
 │   ├── gramatica_ebnf.md
+│   ├── linguagens-e-idiomas.md
+│   ├── acessibilidade.md
 │   ├── ast.md
 │   └── testes.md
 ├── scripts/
@@ -264,42 +279,13 @@ simulador-compilador-etapa4/
 
 ## Documentação complementar
 
-- [`docs/etapa4.md`](docs/etapa4.md): escopo e implementação da Etapa 4.\n- [`docs/semantica.md`](docs/semantica.md): escopo, estratégia, tabela de símbolos e contrato da Etapa 5.
+- [`docs/etapa4.md`](docs/etapa4.md): escopo e implementação da Etapa 4.
 - [`docs/gramatica_ebnf.md`](docs/gramatica_ebnf.md): gramática formal do subconjunto.
 - [`docs/ast.md`](docs/ast.md): formato da AST, tipos de nó e exemplos.
 - [`docs/arquitetura.md`](docs/arquitetura.md): componentes e comunicação do sistema.
 - [`docs/fluxograma.md`](docs/fluxograma.md): sequência de processamento.
 - [`docs/casos_de_teste.md`](docs/casos_de_teste.md): casos de teste manuais.
+- [`docs/linguagens-e-idiomas.md`](docs/linguagens-e-idiomas.md): linguagens de programação e idiomas da interface.
+- [`docs/acessibilidade.md`](docs/acessibilidade.md): leitura em voz alta, leitores de tela, alto contraste e tamanho do texto.
 - [`docs/ia.md`](docs/ia.md): integração com Ollama/Llama 3.2 (diferencial).
 - [`docs/testes.md`](docs/testes.md): registro das verificações automatizadas e manuais.
-
-
-## Idiomas e linguagens adicionais (atualização)
-
-A interface oferece seletor para oito idiomas: português, inglês, chinês mandarim (rótulo simplificado), hindi, espanhol, francês, árabe e bengali. Nesta versão, a tradução cobre os principais controles e rótulos; textos detalhados de resultados e explicações ainda podem aparecer em português.
-
-O seletor de linguagem oferece Python, JavaScript, Java, C e C++. Python mantém o scanner e parser originais. Para as outras quatro linguagens, o backend normaliza formas introdutórias de declaração de variável e comandos simples de saída para a gramática interna do simulador. Exemplos suportados incluem atribuições aritméticas e `console.log(...)`, `System.out.println(...)`, `printf(...)` ou `cout << ...`.
-
-**Limitação importante:** isto não equivale a suporte completo às especificações de JavaScript, Java, C ou C++. Não há compilação nem execução; construções avançadas, blocos, funções, classes, ponteiros, arrays, tipos complexos e controle de fluxo não são reconhecidos. O resultado sintático é produzido pela gramática didática comum após normalização.
-
-
-## Etapa 5 — Análise semântica
-
-A análise semântica percorre a AST produzida pelo parser. O escopo implementado é intencionalmente restrito ao subconjunto de atribuições, expressões aritméticas e `print(...)`:
-
-- primeira atribuição a um nome: registra o identificador na tabela de símbolos;
-- uso de identificador: exige atribuição anterior;
-- inferência didática de tipos `int`, `float` e `string` a partir dos literais e expressões;
-- reatribuição: exige que o tipo inferido seja o mesmo da primeira atribuição;
-- operadores aritméticos: exigem operandos numéricos; `string + string` é aceito;
-- chamada `print`: verifica semanticamente os identificadores usados nos argumentos.
-
-A tabela apresenta nome, tipo inferido, escopo, linha e coluna da primeira atribuição, inicialização e uso. Como o parser atual não representa blocos ou funções, todos os símbolos pertencem ao escopo global.
-
-**Fora do escopo:** declarações tipadas de C/Java/C++, redeclaração formal, blocos e escopos aninhados, shadowing, funções e parâmetros, chamadas com assinatura, condicionais, laços, retornos, fluxo de controle e análise de variável possivelmente não inicializada em todos os caminhos. A atribuição inicial é usada como declaração no modelo didático; isso não pretende reproduzir integralmente as regras de declaração de Python ou das outras linguagens listadas no seletor.
-
-A análise semântica não é executada se houver erro léxico ou sintático. Essa decisão evita diagnósticos derivados de uma AST inexistente ou inválida. Os resultados léxicos e sintáticos continuam sendo retornados.
-
-O diferencial didático desta etapa é apresentar a regra violada e uma explicação textual junto à tabela de símbolos, sem depender de um serviço de IA. A IA existente permanece opcional e não determina os resultados oficiais.
-
-Consulte [`docs/semantica.md`](docs/semantica.md) para estratégia, contrato, exemplos e limitações.
